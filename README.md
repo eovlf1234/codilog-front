@@ -10,6 +10,11 @@
 - **Frontend Repository:** https://github.com/eovlf1234/codilog-front
 - **Backend Repository:** https://github.com/eovlf1234/codilog-back
 
+## 화면 미리보기
+
+<img width="361" height="687" alt="코디로그1" src="https://github.com/user-attachments/assets/0744de8f-5566-4e9f-85b7-798f57f94b7b" />
+<img width="364" height="686" alt="코디로그2" src="https://github.com/user-attachments/assets/8ac0961b-99c8-4777-9818-4d9405086d12" />
+
 ## ✨ 주요 기능
 
 | 기능 | 설명 |
@@ -74,4 +79,5 @@ npm run build
 - Backend: Render
 - Database: TiDB Cloud
 - Image Storage: Cloudinary
+
 
