@@ -12,6 +12,11 @@ import { SERVER_STATUS,
 
 const BACKEND_URL = "https://codilog-back.onrender.com";
 
+const TEST_ACCOUNT = {
+  loginId: "01000000000",
+  password: "0000"
+};
+
 const LoginPage = () => {
 
   // 서버 확인
@@ -79,13 +84,12 @@ const LoginPage = () => {
   }, [checkServer]);
 
   // 로그인 누를 시
-  const login = async(e: React.SyntheticEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const login = async(id: string, pw: string) => {
     
     try {
       await api.post("/users/login", {
-        loginId,
-        password
+        loginId: id,
+        password: pw
       },
       {
         withCredentials: true
@@ -100,8 +104,16 @@ const LoginPage = () => {
         toast.error("알 수 없는 오류가 발생하였습니다.");
       }
     }
-
   }
+
+  const nomalLogin = async(e: React.SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await login(loginId, password);
+  };
+
+  const testLogin = async () => {
+    await login(TEST_ACCOUNT.loginId, TEST_ACCOUNT.password);
+  };
 
   // 전화번호
   const phoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -124,13 +136,14 @@ const LoginPage = () => {
             <button type="button" className="server-status-retry" onClick={() => void checkServer()}>다시확인</button>
           )}
         </div>
-        <form onSubmit={login} method="post" className="login-form">
+        <form onSubmit={nomalLogin} method="post" className="login-form">
           <div>
             <input className="login-input" type="tel" inputMode="numeric" maxLength={13} name="loginId" placeholder="전화번호(01012345678)" value={loginId} onChange={phoneChange} />
             <input className="login-input" type="password" name="password" placeholder="비밀번호" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           <button type="submit">로그인</button>
         </form>
+        <button className="test-submit" onClick={testLogin}>테스트 계정 로그인</button>
         <div className="login-signup">
           <button onClick={() => navigate("/signup")}>회원가입</button>
         </div>
