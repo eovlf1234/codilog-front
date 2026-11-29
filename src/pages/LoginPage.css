@@ -60,7 +60,7 @@
 }
 
 .login-form button,
-.login-container > div > button {
+.login-signup > button {
     margin-top: 4px;
 
     padding: 14px;
@@ -86,12 +86,12 @@
     box-shadow: 0 6px 16px rgba(79,70,229,0.35);
 }
 
-.login-container > div > button {
+.login-signup > button {
     background: rgba(255,255,255,0.06);
     color: #d4d4d4;
 }
 
-.login-container > div > button:hover {
+.login-signup > button:hover {
     background: rgba(255,255,255,0.1);
 }
 
@@ -107,4 +107,67 @@
     margin-bottom: 12px;
 
     text-shadow: 0 4px 12px rgba(0,0,0,0.35);
+}
+
+/* 서버 상태 표시 */
+.server-status {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+
+    min-height: 20px;
+    margin-bottom: 6px;
+
+    font-size: 13px;
+    color: #d4d4d4;
+}
+
+.server-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #999999;
+}
+
+/* 연결 확인 중 */
+.server-status.checking .server-status-dot {
+    background: #f59e0b;
+    animation: server-pulse 1.2s infinite;
+}
+
+/* 연결 정상 */
+.server-status.online {
+    color: #86efac;
+}
+
+.server-status.online .server-status-dot {
+    background: #22c55e;
+}
+
+/* 연결 실패 */
+.server-status.offline {
+    color: #fca5a5;
+}
+
+.server-status.offline .server-status-dot {
+    background: #ef4444;
+}
+
+/* 다시 확인 버튼 */
+.server-status .server-status-retry {
+    margin: 0;
+    padding: 0;
+    width: 70px;
+    border: none;
+    background: transparent;
+    color: #a5b4fc;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+@keyframes server-pulse {
+    50% {
+        opacity: 0.3;
+    }
 }

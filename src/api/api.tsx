@@ -3,15 +3,23 @@ import { useLoadingStore } from "../store/loadingStore";
 
 const API_BASE_URL = import.meta.env.DEV
     ? "http://localhost:8080"
-    : "/api";
+    : "https://codilog-back.onrender.com";
 
 const api = axios.create({
     baseURL: API_BASE_URL,
     withCredentials: true
 });
 
+const isHealthRequest = (url?: string) => {
+    return url?.includes("/users/health") ?? false;
+}
+
 api.interceptors.request.use((config) => {
-    useLoadingStore.getState().startLoading();
+
+    if(!isHealthRequest(config.url)) {
+        useLoadingStore.getState().startLoading();
+    }
+    
     return config;
 })
 
@@ -19,13 +27,20 @@ api.interceptors.response.use(
 
     // 성공
     (response) => {
-        useLoadingStore.getState().stopLoading();
+
+        if(!isHealthRequest(response.config.url)) {
+            useLoadingStore.getState().stopLoading();
+        }
+
         return response;
     },
 
     // 실패
     async (error) => {
-        useLoadingStore.getState().stopLoading();
+
+        if(!isHealthRequest(error.config.url)) {
+            useLoadingStore.getState().stopLoading();
+        }
 
         const originalRequest = error.config;
 

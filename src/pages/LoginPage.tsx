@@ -1,17 +1,70 @@
 import "./LoginPage.css";
 import { useNavigate } from "react-router-dom";
 import type React from "react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "../api/api";
 import toast from "react-hot-toast";
 import axios from "axios";
+import type { ServerStatus } from "../types/ServerStatus";
+import { SERVER_STATUS,
+  SERVER_STATUS_MESSAGE,
+  SERVER_ERROR_MESSAGE } from "../constants/server";
 
 const LoginPage = () => {
+
+  // 서버 확인
+  const [serverStatus, setServerStatus] = useState<ServerStatus>(SERVER_STATUS.CHECKING);
+
+  const [serverMessage, setServerMessage] = useState(SERVER_STATUS_MESSAGE[SERVER_STATUS.CHECKING]);
 
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
+
+  // 서버 확인
+  const checkServer = useCallback(async () => {
+
+    setServerStatus(SERVER_STATUS.CHECKING);
+    setServerMessage(SERVER_STATUS_MESSAGE[SERVER_STATUS.CHECKING]);
+
+    // 최대 2분 대기
+    try {
+      await api.get("/users/health", {
+        timeout: 120000,
+        withCredentials: false
+      });
+
+      setServerStatus(SERVER_STATUS.ONLINE);
+      setServerMessage(SERVER_STATUS_MESSAGE[SERVER_STATUS.ONLINE]);
+
+    } catch(error: unknown) {
+
+      setServerStatus(SERVER_STATUS.OFFLINE);
+
+      if(axios.isAxiosError(error)) {
+        // 응답 시간 초과
+        if(error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+          setServerMessage(SERVER_ERROR_MESSAGE.TIMEOUT);
+        }
+        // 서버에서 오류 응답
+        else if(error.response) {
+          setServerMessage(SERVER_ERROR_MESSAGE.HTTP(error.response.status));
+        }
+        // 서버 연결 실패
+        else {
+          setServerMessage(SERVER_STATUS_MESSAGE[SERVER_STATUS.OFFLINE]);
+        }
+      } else {
+        setServerMessage(SERVER_ERROR_MESSAGE.UNKNOWN);
+      }
+    }
+  }, []);
+
+  // 서버 상태 확인
+  useEffect(() => {
+    void checkServer();
+  }, [checkServer]);
 
   // 로그인 누를 시
   const login = async(e: React.SyntheticEvent<HTMLFormElement>) => {
@@ -52,6 +105,13 @@ const LoginPage = () => {
     <div className="login">
       <div className="login-container">
         <h3 className="login-logo">코디로그</h3>
+        <div className={`server-status ${serverStatus}`} role="status" aria-live="polite">
+          <span className="server-status-dot" />
+          <span>{serverMessage}</span>
+          {serverStatus === SERVER_STATUS.OFFLINE && (
+            <button type="button" className="server-status-retry" onClick={() => void checkServer()}>다시확인</button>
+          )}
+        </div>
         <form onSubmit={login} method="post" className="login-form">
           <div>
             <input className="login-input" type="tel" inputMode="numeric" maxLength={13} name="loginId" placeholder="전화번호(01012345678)" value={loginId} onChange={phoneChange} />
@@ -59,7 +119,7 @@ const LoginPage = () => {
           </div>
           <button type="submit">로그인</button>
         </form>
-        <div>
+        <div className="login-signup">
           <button onClick={() => navigate("/signup")}>회원가입</button>
         </div>
       </div>
