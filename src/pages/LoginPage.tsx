@@ -10,11 +10,12 @@ import { SERVER_STATUS,
   SERVER_STATUS_MESSAGE,
   SERVER_ERROR_MESSAGE } from "../constants/server";
 
+const BACKEND_URL = "https://codilog-back.onrender.com";
+
 const LoginPage = () => {
 
   // 서버 확인
   const [serverStatus, setServerStatus] = useState<ServerStatus>(SERVER_STATUS.CHECKING);
-
   const [serverMessage, setServerMessage] = useState(SERVER_STATUS_MESSAGE[SERVER_STATUS.CHECKING]);
 
   const [loginId, setLoginId] = useState("");
@@ -28,12 +29,25 @@ const LoginPage = () => {
     setServerStatus(SERVER_STATUS.CHECKING);
     setServerMessage(SERVER_STATUS_MESSAGE[SERVER_STATUS.CHECKING]);
 
+    const controller = new AbortController();
+
+    const timeoutId = window.setTimeout(() => {
+      controller.abort();
+    }, 120000);
+
     // 최대 2분 대기
     try {
-      await api.get("/users/health", {
-        timeout: 120000,
-        withCredentials: false
+      const response = await fetch(`${BACKEND_URL}/users/health`, {
+        method: "GET",
+        mode: "cors",
+        cache: "no-store",
+        credentials: "omit",
+        signal: controller.signal
       });
+
+      if(!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
 
       setServerStatus(SERVER_STATUS.ONLINE);
       setServerMessage(SERVER_STATUS_MESSAGE[SERVER_STATUS.ONLINE]);
@@ -42,22 +56,20 @@ const LoginPage = () => {
 
       setServerStatus(SERVER_STATUS.OFFLINE);
 
-      if(axios.isAxiosError(error)) {
-        // 응답 시간 초과
-        if(error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+      // 응답 시간 초과
+      if(error instanceof DOMException && error.name === "AbortError") {
           setServerMessage(SERVER_ERROR_MESSAGE.TIMEOUT);
-        }
-        // 서버에서 오류 응답
-        else if(error.response) {
-          setServerMessage(SERVER_ERROR_MESSAGE.HTTP(error.response.status));
-        }
-        // 서버 연결 실패
-        else {
-          setServerMessage(SERVER_STATUS_MESSAGE[SERVER_STATUS.OFFLINE]);
-        }
-      } else {
-        setServerMessage(SERVER_ERROR_MESSAGE.UNKNOWN);
       }
+      // 서버에서 오류 응답
+      else if(error instanceof Error && error.message.startsWith("HTTP ")) {
+        setServerMessage(SERVER_ERROR_MESSAGE.HTTP(Number(error.message.substring(5))));
+      }
+      // 서버 연결 실패
+      else {
+        setServerMessage(SERVER_STATUS_MESSAGE[SERVER_STATUS.OFFLINE]);
+      }
+    } finally {
+      window.clearInterval(timeoutId);
     }
   }, []);
 
