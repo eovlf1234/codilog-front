@@ -147,6 +147,17 @@ const LoginPage = () => {
         <div className="login-signup">
           <button onClick={() => navigate("/signup")}>회원가입</button>
         </div>
+        <div className="login-notices">
+          <div className="login-notice">
+            <strong>※ 서버 이용 안내</strong>
+            <p>- 최초 접속 시 서버가 시작되는는 데 3분정도 소요될 수 있습니다.</p>
+            <p>- 무료 서버 환경으로 인해 API 요청 및 데이터 조회 시 응답이 지연될 수 있습니다.</p>
+          </div>
+          <div className="login-notice">
+            <strong>※ AI 코디 추천 안내(임시오류)</strong>
+            <p>- 현재 Gemini API의 지역 지원 확인 문제로 AI 코디 추천 기능이 일시적으로 제공되지 않습니다.</p>
+          </div>
+        </div>
       </div>
     </div>
   );

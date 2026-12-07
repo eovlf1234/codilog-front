@@ -1,6 +1,7 @@
 .login {
     min-height: calc(100vh - 70px - 40px);
     display: flex;
+
     justify-content: center;
     align-items: center;
 }
@@ -170,4 +171,42 @@
     50% {
         opacity: 0.3;
     }
+}
+
+/* 서비스 안내 영역 */
+.login-notices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+/* 안내 박스 */
+.login-notice {
+    padding: 12px 14px;
+
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+
+    background: rgba(255, 255, 255, 0.05);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* 안내 제목 */
+.login-notice strong {
+    display: block;
+    margin-bottom: 5px;
+
+    color: #fbbf24;
+    font-size: 13px;
+}
+
+/* 안내 내용 */
+.login-notice p {
+    margin: 3px 0 0;
+
+    color: #d4d4d4;
+    word-break: keep-all;
 }
